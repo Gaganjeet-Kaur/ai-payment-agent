@@ -1,4 +1,5 @@
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from agent import generate_milestones
@@ -12,6 +13,10 @@ app = FastAPI(
     description="Intelligent escrow, AQA, and reputation system for freelancers",
     version="1.0.0"
 )
+
+@app.get("/ui")
+def dashboard_ui():
+    return FileResponse("dashboard.html")
 
 app.add_middleware(
     CORSMiddleware,
