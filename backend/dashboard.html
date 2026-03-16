@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Payment Agent — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #1a1a24;
+    --border: #2a2a3a;
+    --accent: #7c6aff;
+    --accent2: #00e5a0;
+    --accent3: #ff6b6b;
+    --accent4: #ffa94d;
+    --text: #e8e8f0;
+    --muted: #6b6b8a;
+    --font-display: 'Syne', sans-serif;
+    --font-mono: 'Space Mono', monospace;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--bg); color: var(--text); font-family: var(--font-display); min-height: 100vh; overflow-x: hidden; }
+  body::before { content: ''; position: fixed; inset: 0; background-image: linear-gradient(rgba(124,106,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(124,106,255,0.03) 1px, transparent 1px); background-size: 40px 40px; pointer-events: none; z-index: 0; }
+  .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+  header { padding: 32px 0 24px; border-bottom: 1px solid var(--border); margin-bottom: 40px; }
+  .header-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+  .logo { display: flex; align-items: center; gap: 12px; }
+  .logo-icon { width: 40px; height: 40px; background: linear-gradient(135deg, var(--accent), var(--accent2)); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .logo-text { font-size: 18px; font-weight: 800; letter-spacing: -0.5px; }
+  .logo-text span { color: var(--accent); }
+  .status-pill { display: flex; align-items: center; gap: 8px; background: rgba(0,229,160,0.08); border: 1px solid rgba(0,229,160,0.2); padding: 6px 14px; border-radius: 100px; font-family: var(--font-mono); font-size: 11px; color: var(--accent2); }
+  .status-dot { width: 6px; height: 6px; background: var(--accent2); border-radius: 50%; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(0.8)} }
+  .section-title { font-size: 11px; font-family: var(--font-mono); color: var(--muted); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 16px; }
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 40px; }
+  .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px; position: relative; overflow: hidden; transition: border-color 0.2s, transform 0.2s; cursor: default; }
+  .stat-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .stat-card::after { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--card-accent, var(--accent)); border-radius: 16px 16px 0 0; }
+  .stat-label { font-family: var(--font-mono); font-size: 10px; color: var(--muted); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 12px; }
+  .stat-value { font-size: 36px; font-weight: 800; letter-spacing: -2px; line-height: 1; margin-bottom: 8px; }
+  .stat-sub { font-size: 12px; color: var(--muted); font-family: var(--font-mono); }
+  .main-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 40px; }
+  @media (max-width: 768px) { .main-grid { grid-template-columns: 1fr; } }
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px; }
+  .panel-title { font-size: 14px; font-weight: 600; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
+  .panel-title .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+  .form-group { margin-bottom: 16px; }
+  label { display: block; font-family: var(--font-mono); font-size: 10px; color: var(--muted); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 6px; }
+  input, textarea, select { width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; color: var(--text); font-family: var(--font-mono); font-size: 12px; outline: none; transition: border-color 0.2s; resize: none; }
+  input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+  select option { background: var(--surface2); }
+  .btn { width: 100%; padding: 12px; border: none; border-radius: 10px; font-family: var(--font-display); font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; letter-spacing: 0.3px; }
+  .btn-primary { background: var(--accent); color: white; }
+  .btn-primary:hover { background: #6a58ee; transform: translateY(-1px); }
+  .btn-secondary { background: rgba(0,229,160,0.1); color: var(--accent2); border: 1px solid rgba(0,229,160,0.2); margin-top: 8px; }
+  .btn-secondary:hover { background: rgba(0,229,160,0.18); }
+  .response-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 14px; font-family: var(--font-mono); font-size: 11px; color: var(--accent2); min-height: 80px; max-height: 300px; overflow-y: auto; white-space: pre-wrap; word-break: break-all; margin-top: 16px; line-height: 1.7; display: none; }
+  .response-box.visible { display: block; }
+  .response-box.error { color: var(--accent3); }
+  .milestones-list { margin-top: 16px; display: none; }
+  .milestones-list.visible { display: block; }
+  .milestone-item { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 10px; display: flex; align-items: center; gap: 14px; cursor: pointer; transition: border-color 0.2s; }
+  .milestone-item:hover { border-color: var(--accent); }
+  .milestone-item.selected { border-color: var(--accent); background: rgba(124,106,255,0.08); }
+  .milestone-num { width: 32px; height: 32px; border-radius: 8px; background: rgba(124,106,255,0.15); color: var(--accent); display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 12px; font-weight: 700; flex-shrink: 0; }
+  .milestone-info { flex: 1; min-width: 0; }
+  .milestone-title { font-size: 13px; font-weight: 600; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .milestone-meta { font-family: var(--font-mono); font-size: 10px; color: var(--muted); }
+  .milestone-badge { padding: 4px 10px; border-radius: 100px; font-family: var(--font-mono); font-size: 10px; font-weight: 700; flex-shrink: 0; }
+  .badge-purple { background: rgba(124,106,255,0.1); color: var(--accent); }
+  .pfi-display { text-align: center; padding: 20px 0; display: none; }
+  .pfi-display.visible { display: block; }
+  .pfi-score { font-size: 72px; font-weight: 800; letter-spacing: -4px; line-height: 1; margin-bottom: 8px; }
+  .pfi-grade { display: inline-block; padding: 4px 16px; border-radius: 100px; font-family: var(--font-mono); font-size: 13px; font-weight: 700; margin-bottom: 16px; }
+  .pfi-bars { margin-top: 16px; }
+  .pfi-bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .pfi-bar-label { font-family: var(--font-mono); font-size: 10px; color: var(--muted); width: 100px; text-align: right; flex-shrink: 0; }
+  .pfi-bar-track { flex: 1; height: 6px; background: var(--border); border-radius: 100px; overflow: hidden; }
+  .pfi-bar-fill { height: 100%; border-radius: 100px; transition: width 1s cubic-bezier(0.4,0,0.2,1); }
+  .pfi-bar-val { font-family: var(--font-mono); font-size: 10px; color: var(--text); width: 30px; flex-shrink: 0; }
+  .eval-result { margin-top: 16px; display: none; }
+  .eval-result.visible { display: block; }
+  .eval-status { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 10px; margin-bottom: 12px; font-weight: 600; font-size: 13px; }
+  .eval-status.full { background: rgba(0,229,160,0.1); color: var(--accent2); border: 1px solid rgba(0,229,160,0.2); }
+  .eval-status.partial { background: rgba(255,169,77,0.1); color: var(--accent4); border: 1px solid rgba(255,169,77,0.2); }
+  .eval-status.unmet { background: rgba(255,107,107,0.1); color: var(--accent3); border: 1px solid rgba(255,107,107,0.2); }
+  .eval-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .eval-metric { background: var(--surface2); border-radius: 8px; padding: 10px 12px; }
+  .eval-metric-label { font-family: var(--font-mono); font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+  .eval-metric-value { font-size: 20px; font-weight: 800; letter-spacing: -1px; }
+  .eval-feedback { background: var(--surface2); border-radius: 8px; padding: 12px; font-family: var(--font-mono); font-size: 11px; color: var(--muted); line-height: 1.6; }
+  .loading { display: none; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 11px; color: var(--muted); margin-top: 12px; }
+  .loading.visible { display: flex; }
+  .spinner { width: 14px; height: 14px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.6s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .project-id-box { background: rgba(124,106,255,0.08); border: 1px solid rgba(124,106,255,0.2); border-radius: 10px; padding: 12px 16px; font-family: var(--font-mono); font-size: 12px; color: var(--accent); margin-top: 12px; display: none; align-items: center; justify-content: space-between; }
+  .project-id-box.visible { display: flex; }
+  .copy-btn { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 12px; padding: 2px 6px; border-radius: 4px; transition: color 0.2s; }
+  .copy-btn:hover { color: var(--accent); }
+  footer { border-top: 1px solid var(--border); padding: 24px 0; margin-top: 20px; display: flex; align-items: center; justify-content: space-between; font-family: var(--font-mono); font-size: 10px; color: var(--muted); }
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+  .fade-in { animation: fadeIn 0.4s ease forwards; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <div class="logo-icon">⚡</div>
+        <div class="logo-text">AI <span>Payment</span> Agent</div>
+      </div>
+      <div class="status-pill">
+        <div class="status-dot"></div>
+        SERVER LIVE · localhost:8000
+      </div>
+    </div>
+  </header>
+
+  <div class="section-title">// live metrics</div>
+  <div class="stats-grid">
+    <div class="stat-card" style="--card-accent: var(--accent)">
+      <div class="stat-label">Total Projects</div>
+      <div class="stat-value" id="statProjects">—</div>
+      <div class="stat-sub">created via AI agent</div>
+    </div>
+    <div class="stat-card" style="--card-accent: var(--accent2)">
+      <div class="stat-label">Active Escrows</div>
+      <div class="stat-value" id="statEscrows">—</div>
+      <div class="stat-sub">funds locked</div>
+    </div>
+    <div class="stat-card" style="--card-accent: var(--accent4)">
+      <div class="stat-label">Total Locked</div>
+      <div class="stat-value" id="statLocked">—</div>
+      <div class="stat-sub">in escrow vault</div>
+    </div>
+    <div class="stat-card" style="--card-accent: var(--accent3)">
+      <div class="stat-label">Total Released</div>
+      <div class="stat-value" id="statReleased">—</div>
+      <div class="stat-sub">paid to freelancers</div>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="panel">
+      <div class="panel-title">
+        <div class="dot" style="background:var(--accent)"></div>
+        Create New Project
+      </div>
+      <div class="form-group">
+        <label>Project Description</label>
+        <textarea id="projDesc" rows="3" placeholder="e.g. Build a React e-commerce website with cart and checkout..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>Total Budget ($)</label>
+        <input type="number" id="projBudget" value="5000" placeholder="5000">
+      </div>
+      <div class="form-group">
+        <label>Employer ID</label>
+        <input type="text" id="projEmp" value="emp_001" placeholder="emp_001">
+      </div>
+      <button class="btn btn-primary" onclick="createProject()">⚡ Generate Milestones with AI</button>
+      <div class="loading" id="createLoading"><div class="spinner"></div>AI is generating milestones...</div>
+      <div class="project-id-box" id="projectIdBox">
+        <span>PROJECT ID: <strong id="currentProjectId">—</strong></span>
+        <button class="copy-btn" onclick="copyProjectId()">copy</button>
+      </div>
+      <div class="milestones-list" id="milestonesList"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">
+        <div class="dot" style="background:var(--accent2)"></div>
+        Evaluate Submission
+      </div>
+      <div class="form-group">
+        <label>Project ID</label>
+        <input type="text" id="evalProjectId" placeholder="e.g. 82B395B7">
+      </div>
+      <div class="form-group">
+        <label>Freelancer ID</label>
+        <input type="text" id="evalFreelancer" value="free_001" placeholder="free_001">
+      </div>
+      <div class="form-group">
+        <label>Milestone ID</label>
+        <input type="number" id="evalMilestone" value="1" min="1" max="4">
+      </div>
+      <div class="form-group">
+        <label>Work Type</label>
+        <select id="evalWorkType">
+          <option value="code">Code</option>
+          <option value="content">Content</option>
+          <option value="design">Design</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Submitted Work Description</label>
+        <textarea id="evalWork" rows="3" placeholder="Describe what was completed..."></textarea>
+      </div>
+      <button class="btn btn-primary" style="background:var(--accent2);color:#000;" onclick="evaluateSubmission()">🔍 AI Quality Check + Payout</button>
+      <div class="loading" id="evalLoading"><div class="spinner"></div>AI is evaluating quality...</div>
+      <div class="eval-result" id="evalResult"></div>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="panel">
+      <div class="panel-title">
+        <div class="dot" style="background:var(--accent4)"></div>
+        Professional Fidelity Index (PFI)
+      </div>
+      <div class="form-group">
+        <label>Freelancer ID</label>
+        <input type="text" id="pfiFreelancer" value="free_001" placeholder="free_001">
+      </div>
+      <button class="btn btn-secondary" onclick="fetchPFI()">📊 Check PFI Score</button>
+      <div class="pfi-display" id="pfiDisplay"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">
+        <div class="dot" style="background:var(--accent3)"></div>
+        Raw API Response
+      </div>
+      <div class="form-group">
+        <label>Endpoint</label>
+        <input type="text" id="rawEndpoint" value="/dashboard" placeholder="/dashboard">
+      </div>
+      <button class="btn btn-secondary" onclick="fetchRaw()" style="background:rgba(255,107,107,0.08);color:var(--accent3);border-color:rgba(255,107,107,0.2);">🔗 Fetch Endpoint</button>
+      <div class="response-box" id="rawResponse"></div>
+    </div>
+  </div>
+
+  <footer>
+    <span>AI AUTONOMOUS PAYMENT AGENT · v1.0.0</span>
+    <span id="footerTime">—</span>
+  </footer>
+</div>
+
+<script>
+const API = 'http://127.0.0.1:8000';
+let currentProjectId = null;
+
+setInterval(() => {
+  document.getElementById('footerTime').textContent = new Date().toLocaleTimeString();
+}, 1000);
+
+window.onload = () => {
+  fetchStats();
+  setInterval(fetchStats, 10000);
+};
+
+async function fetchStats() {
+  try {
+    const r = await fetch(`${API}/dashboard`);
+    const d = await r.json();
+    document.getElementById('statProjects').textContent = d.total_projects ?? 0;
+    document.getElementById('statEscrows').textContent = d.active_escrows ?? 0;
+    document.getElementById('statLocked').textContent = '$' + (d.total_locked ?? 0).toFixed(0);
+    document.getElementById('statReleased').textContent = '$' + (d.total_released ?? 0).toFixed(0);
+  } catch(e) {
+    ['statProjects','statEscrows','statLocked','statReleased'].forEach(id => {
+      document.getElementById(id).textContent = 'ERR';
+    });
+  }
+}
+
+async function createProject() {
+  const desc = document.getElementById('projDesc').value.trim();
+  const budget = parseFloat(document.getElementById('projBudget').value);
+  const emp = document.getElementById('projEmp').value.trim();
+  if (!desc) { alert('Please enter a project description'); return; }
+  const loading = document.getElementById('createLoading');
+  const mlList = document.getElementById('milestonesList');
+  const pidBox = document.getElementById('projectIdBox');
+  loading.classList.add('visible');
+  mlList.classList.remove('visible');
+  pidBox.classList.remove('visible');
+  try {
+    const r = await fetch(`${API}/project/create`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ description: desc, budget, employer_id: emp })
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || 'Error');
+    currentProjectId = d.project_id;
+    document.getElementById('currentProjectId').textContent = d.project_id;
+    document.getElementById('evalProjectId').value = d.project_id;
+    pidBox.classList.add('visible');
+    mlList.innerHTML = d.milestones.map(m => `
+      <div class="milestone-item fade-in" onclick="selectMilestone(${m.id})" id="ml_${m.id}">
+        <div class="milestone-num">${m.id}</div>
+        <div class="milestone-info">
+          <div class="milestone-title">${m.title}</div>
+          <div class="milestone-meta">Day ${m.deadline_days} · ${m.payment_percentage}% = $${(budget * m.payment_percentage / 100).toFixed(0)}</div>
+        </div>
+        <div class="milestone-badge badge-purple">${m.payment_percentage}%</div>
+      </div>
+    `).join('');
+    mlList.classList.add('visible');
+    fetchStats();
+  } catch(e) {
+    mlList.innerHTML = `<div style="color:var(--accent3);font-family:var(--font-mono);font-size:11px;padding:10px">${e.message}</div>`;
+    mlList.classList.add('visible');
+  } finally {
+    loading.classList.remove('visible');
+  }
+}
+
+function selectMilestone(id) {
+  document.querySelectorAll('.milestone-item').forEach(el => el.classList.remove('selected'));
+  document.getElementById(`ml_${id}`)?.classList.add('selected');
+  document.getElementById('evalMilestone').value = id;
+  if (currentProjectId) document.getElementById('evalProjectId').value = currentProjectId;
+}
+
+function copyProjectId() {
+  if (currentProjectId) {
+    navigator.clipboard.writeText(currentProjectId);
+    document.querySelector('.copy-btn').textContent = 'copied!';
+    setTimeout(() => document.querySelector('.copy-btn').textContent = 'copy', 1500);
+  }
+}
+
+async function evaluateSubmission() {
+  const project_id = document.getElementById('evalProjectId').value.trim().toUpperCase();
+  const freelancer_id = document.getElementById('evalFreelancer').value.trim();
+  const milestone_id = parseInt(document.getElementById('evalMilestone').value);
+  const work_type = document.getElementById('evalWorkType').value;
+  const submitted_work = document.getElementById('evalWork').value.trim();
+  if (!project_id || !submitted_work) { alert('Fill in Project ID and Submitted Work'); return; }
+  const loading = document.getElementById('evalLoading');
+  const result = document.getElementById('evalResult');
+  loading.classList.add('visible');
+  result.classList.remove('visible');
+  try {
+    const r = await fetch(`${API}/submission/evaluate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ project_id, freelancer_id, milestone_id, work_type, submitted_work, deadline_met: true })
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || 'Error');
+    const ev = d.evaluation;
+    const pay = d.payment;
+    const pfi = d.pfi;
+    const statusClass = ev.status === 'FULLY_COMPLETED' ? 'full' : ev.status === 'PARTIALLY_COMPLETED' ? 'partial' : 'unmet';
+    const statusIcon = ev.status === 'FULLY_COMPLETED' ? '✅' : ev.status === 'PARTIALLY_COMPLETED' ? '⚡' : '❌';
+    result.innerHTML = `
+      <div class="eval-status ${statusClass} fade-in">${statusIcon} ${ev.status.replace(/_/g,' ')}</div>
+      <div class="eval-grid fade-in">
+        <div class="eval-metric">
+          <div class="eval-metric-label">Quality Score</div>
+          <div class="eval-metric-value" style="color:var(--accent)">${ev.score}<span style="font-size:14px;font-weight:400">/100</span></div>
+        </div>
+        <div class="eval-metric">
+          <div class="eval-metric-label">Payout Released</div>
+          <div class="eval-metric-value" style="color:var(--accent2)">$${pay.payout_amount ?? pay.refund_amount ?? 0}</div>
+        </div>
+        <div class="eval-metric">
+          <div class="eval-metric-label">PFI Score</div>
+          <div class="eval-metric-value" style="color:var(--accent4)">${pfi.score} <span style="font-size:14px">${pfi.grade}</span></div>
+        </div>
+        <div class="eval-metric">
+          <div class="eval-metric-label">Remaining Lock</div>
+          <div class="eval-metric-value" style="color:var(--muted);font-size:16px">$${pay.remaining_locked ?? 0}</div>
+        </div>
+      </div>
+      <div class="eval-feedback fade-in">💬 ${ev.feedback}</div>
+    `;
+    result.classList.add('visible');
+    fetchStats();
+  } catch(e) {
+    result.innerHTML = `<div style="color:var(--accent3);font-family:var(--font-mono);font-size:11px;padding:10px">${e.message}</div>`;
+    result.classList.add('visible');
+  } finally {
+    loading.classList.remove('visible');
+  }
+}
+
+async function fetchPFI() {
+  const id = document.getElementById('pfiFreelancer').value.trim();
+  if (!id) return;
+  const display = document.getElementById('pfiDisplay');
+  display.classList.remove('visible');
+  try {
+    const r = await fetch(`${API}/freelancer/${id}/pfi`);
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || 'Not found');
+    const gradeColor = d.grade === 'A+' || d.grade === 'A' ? 'var(--accent2)' : d.grade === 'B' ? 'var(--accent4)' : d.grade === 'C' ? 'var(--accent)' : 'var(--accent3)';
+    const completionPct = d.total_milestones ? Math.round(d.completed / d.total_milestones * 100) : 0;
+    const deadlinePct = d.total_milestones ? Math.round(d.deadlines_met / d.total_milestones * 100) : 0;
+    const qualityPct = Math.round(d.avg_quality_score);
+    const pfiFraction = Math.round((d.pfi - 300) / 550 * 100);
+    display.innerHTML = `
+      <div class="pfi-score fade-in" style="color:${gradeColor}">${d.pfi}</div>
+      <div class="pfi-grade fade-in" style="background:${gradeColor}22;color:${gradeColor};border:1px solid ${gradeColor}44">GRADE ${d.grade}</div>
+      <div class="pfi-bars fade-in">
+        ${[['Overall PFI', pfiFraction, 'var(--accent)'],['Quality Score', qualityPct, 'var(--accent2)'],['Completion Rate', completionPct, 'var(--accent4)'],['Deadline Rate', deadlinePct, 'var(--accent3)']].map(([label, val, color]) => `
+          <div class="pfi-bar-row">
+            <div class="pfi-bar-label">${label}</div>
+            <div class="pfi-bar-track"><div class="pfi-bar-fill" style="width:${val}%;background:${color}"></div></div>
+            <div class="pfi-bar-val">${val}%</div>
+          </div>
+        `).join('')}
+      </div>
+      <div style="font-family:var(--font-mono);font-size:10px;color:var(--muted);margin-top:12px">${d.total_milestones} milestones · ${d.completed} completed · ${d.deadlines_met} on time</div>
+    `;
+    display.classList.add('visible');
+  } catch(e) {
+    display.innerHTML = `<div style="color:var(--accent3);font-family:var(--font-mono);font-size:11px;padding:10px">${e.message}</div>`;
+    display.classList.add('visible');
+  }
+}
+
+async function fetchRaw() {
+  const endpoint = document.getElementById('rawEndpoint').value.trim();
+  const box = document.getElementById('rawResponse');
+  box.classList.remove('visible','error');
+  try {
+    const r = await fetch(`${API}${endpoint}`);
+    const d = await r.json();
+    box.textContent = JSON.stringify(d, null, 2);
+    box.classList.add('visible');
+    if (!r.ok) box.classList.add('error');
+  } catch(e) {
+    box.textContent = 'Error: ' + e.message;
+    box.classList.add('visible','error');
+  }
+}
+</script>
+</body>
+</html>
